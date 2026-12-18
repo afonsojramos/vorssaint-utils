@@ -428,6 +428,32 @@ enum AgentHubTests {
         }
     }
 
+    private static func codexRefresh(_ suite: TestSuite, defaults: UserDefaults) {
+        let usage = #"""
+            {"rate_limit":{"primary_window":{"used_percent":30,"limit_window_seconds":18000,"reset_after_seconds":600},
+             "secondary_window":{"used_percent":55,"limit_window_seconds":604800,"reset_after_seconds":90000}}}
+            """#
+        let fixture = FakeHub(listing: (200, listingBody), usage: ["c2": proxied(200, usage)])
+        let service = AgentHubLimitsService(defaults: defaults, reader: { hub, _ in
+            await AgentHubClient.read(hub, providers: [.codex], send: { await fixture.send($0, $1) })
+        }, load: { [AgentHub(url: hubURL, label: "", key: "fixture")] }, store: { _ in true })
+        defer { service.pause() }
+        service.pageDidAppear()
+        wait { service.hubs.first?.checking == false }
+        guard let start = service.hubs.first?.attempted else {
+            suite.expect(false, "opening the page checks the Codex hub")
+            return
+        }
+        suite.expect(fixture.requests.count == 2 && service.accounts.first?.limits?.windows.map(\.usedPercent) == [30, 55],
+                     "one listing and one usage request yield both Codex windows")
+        service.refresh(now: start.addingTimeInterval(299))
+        wait { service.hubs.first?.checking == false }
+        suite.expect(fixture.requests.count == 2, "the Codex reading is reused before five minutes")
+        service.refresh(now: start.addingTimeInterval(300))
+        wait { service.hubs.first?.checking == false }
+        suite.expect(fixture.requests.count == 4, "the Codex listing and usage refresh at five minutes")
+    }
+
     private static func lifecycle(_ suite: TestSuite) {
         let domain = "com.vorssaint.tests.agent-hubs." + UUID().uuidString
         let defaults = UserDefaults(suiteName: domain)!
@@ -503,6 +529,7 @@ enum AgentHubTests {
         suite.expect(service.remove(id: hubURL) && saved.isEmpty && service.hubs.isEmpty && service.accounts.isEmpty,
                      "removing a hub removes its key and its cards")
         service.pause()
+        codexRefresh(suite, defaults: defaults)
         refusal(suite, defaults: defaults)
         scope(suite, defaults: defaults)
 
@@ -516,7 +543,8 @@ enum AgentHubTests {
         renewing.limits?.windows = [AgentLimitWindow(id: "claude.fh", kind: .session, minutes: 300, scope: nil,
                                                      usedPercent: 90, resetsAt: now.addingTimeInterval(30))]
         status.accounts = [renewing]
-        suite.expect(status.isDue(at: now.addingTimeInterval(61)), "a window that renewed asks a minute later")
+        suite.expect(!status.isDue(at: now.addingTimeInterval(59)) && status.isDue(at: now.addingTimeInterval(60)),
+                     "a window that renewed asks a minute later")
         status.accounts = []
         status.state = .blocked
         suite.expect(!status.isDue(at: now.addingTimeInterval(1_799)) && status.isDue(at: now.addingTimeInterval(1_800)),

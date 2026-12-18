@@ -70,7 +70,7 @@ struct AgentHubStrings {
 extension FeatureStrings {
     static func agentHubs(_ language: AppLanguage) -> AgentHubStrings {
         switch language {
-        case .enUS: return AgentHubStrings(
+        case .enUS, .nl, .cs, .ca: return AgentHubStrings(
             title: "CLIProxyAPI hubs",
             explanation: "Add a CLIProxyAPI hub to give each Claude and Codex subscription it pools a limits card. While the AI Agents page is open, Vorssaint asks the hub about every five minutes, and the hub checks each account with that account’s own sign-in. No prompt is sent. An agent’s hub accounts take the place of its default limits card.",
             keyNote: "The management key also lets whoever holds it change the hub and download its sign-ins. Vorssaint keeps it in a private file on this Mac, leaves it out of settings exports and sends it only to the hub.",
