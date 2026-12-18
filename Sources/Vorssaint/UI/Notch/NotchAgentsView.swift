@@ -28,7 +28,8 @@ struct NotchAgentsView: View {
     /// card's place, so none while that card is hidden.
     private var codexAccounts: [CodexProfileLimitsState] {
         _ = (codex, hiddenCards)
-        return NotchAgentSupport.showsCodexAccounts() ? accounts.states : []
+        guard NotchAgentSupport.showsCodexAccounts() else { return [] }
+        return NotchAgentSupport.visibleCodexAccounts(accounts.states, hubs: hubAccounts)
     }
 
     /// The accounts of the hubs the person added, for the agents that are on,

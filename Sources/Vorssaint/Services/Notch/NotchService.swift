@@ -1002,9 +1002,11 @@ final class NotchService: ObservableObject {
     private func agentsContentHeight(width: CGFloat) -> CGFloat? {
         let usage = AgentUsageService.shared.snapshot
         // Added Codex accounts have cards before, or without, any log.
-        let accounts = NotchAgentSupport.showsCodexAccounts() ? CodexProfileLimitsService.shared.states.map(\.id) : []
         let hubProviders = NotchAgentSupport.shownHubProviders()
         let hubAccounts = AgentHubLimitsService.shared.accounts.filter { hubProviders.contains($0.provider) }
+        let accounts = NotchAgentSupport.showsCodexAccounts()
+            ? NotchAgentSupport.visibleCodexAccounts(CodexProfileLimitsService.shared.states, hubs: hubAccounts).map(\.id)
+            : []
         let claudeProfile = AgentUsageService.shared.claudeProfile
         let claudeAccount = claudeProfile.isDefault ? nil : claudeProfile.id
         guard usage.loaded || !accounts.isEmpty || !hubAccounts.isEmpty else { return nil }

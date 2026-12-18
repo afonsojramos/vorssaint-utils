@@ -332,6 +332,17 @@ enum AgentHubTests {
                         && plain.map(\.provider) == [.claude, .codex, .codex, .opencode, .codex]
                         && plain.last?.namesDefaultAccount == true && Set(plain.map(\.id)).count == 5,
                      "a hub's accounts take the place of each agent's default card, and the Resets card names its account")
+        let local = CodexAccountProfile(id: UUID().uuidString, name: "Local", directory: "/example/local")
+        var duplicate = CodexAccountProfile(id: UUID().uuidString, name: "Local", directory: "/example/other")
+        duplicate.hideWhenHubShowsCodex = true
+        let profiles = CodexAccountProfile.decode(CodexAccountProfile.encode([local, duplicate]))
+        let states = profiles.map { CodexProfileLimitsState(profile: $0) }
+        suite.expect(profiles == [local, duplicate], "older profiles and the per-home hub preference round trip")
+        suite.expect(NotchAgentSupport.visibleCodexAccounts(states, hubs: hub).map(\.id) == [local.id],
+                     "only the selected Codex home hides, even with identical display names")
+        suite.expect(NotchAgentSupport.visibleCodexAccounts(states, hubs: []) == states
+                        && NotchAgentSupport.visibleCodexAccounts(states, hubs: [hub[0]]) == states,
+                     "local cards return without Codex hub accounts")
         let ids = [UUID().uuidString]
         let added = NotchAgentSupport.tiles(cards: [.limits], providers: [.claude, .codex], codexAccounts: ids,
                                             claudeAccount: "profile", hubAccounts: hub)

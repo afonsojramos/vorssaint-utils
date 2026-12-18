@@ -37,6 +37,15 @@ struct CodexAccountsSettings: View {
                         .accessibilityLabel("Codex · " + text.accountName + ": " + profile.name)
                         Text(profile.directory).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                             .truncationMode(.middle).help(profile.directory)
+                        Toggle(FeatureStrings.hideLocalCodexCard(l10n.language), isOn: Binding(
+                            get: { profile.hideWhenHubShowsCodex == true },
+                            set: { hide in
+                                var updated = profiles
+                                guard let index = updated.firstIndex(where: { $0.id == profile.id }) else { return }
+                                updated[index].hideWhenHubShowsCodex = hide ? true : nil
+                                save(updated)
+                            }))
+                        .toggleStyle(.checkbox).font(.caption)
                     }
                     Button { save(profiles.filter { $0.id != profile.id }) } label: { Image(systemName: "minus.circle") }
                         .buttonStyle(.plain).help(text.remove).accessibilityLabel(text.remove)
