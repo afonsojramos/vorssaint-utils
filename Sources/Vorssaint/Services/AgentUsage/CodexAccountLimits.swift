@@ -11,6 +11,8 @@ struct CodexAccountProfile: Codable, Equatable, Identifiable {
     let id: String
     var name: String
     let directory: String
+    /// Older profiles always show their local card.
+    var hideWhenHubShowsCodex: Bool? = nil
 
     static func decode(_ value: String) -> [Self] {
         guard value.utf8.count <= 64 * 1024,

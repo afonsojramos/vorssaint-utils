@@ -68,9 +68,32 @@ struct AgentHubStrings {
 }
 
 extension FeatureStrings {
+    static func hideLocalCodexCard(_ language: AppLanguage) -> String {
+        switch language {
+        case .enUS: return "Hide this card when the hub shows Codex accounts"
+        case .nl: return "Verberg deze kaart als de hub Codex-accounts toont"
+        case .cs: return "Skrýt tuto kartu, když centrum zobrazuje účty Codex"
+        case .ca: return "Amaga aquesta targeta quan el concentrador mostri comptes del Codex"
+        case .ptBR: return "Ocultar este cartão quando o hub mostrar contas do Codex"
+        case .tr: return "Merkez Codex hesaplarını gösterirken bu kartı gizle"
+        case .ru: return "Скрывать эту карточку, когда хаб показывает аккаунты Codex"
+        case .es: return "Ocultar esta tarjeta cuando el hub muestre cuentas de Codex"
+        case .sk: return "Skryť túto kartu, keď centrum zobrazuje účty Codex"
+        case .de: return "Diese Karte ausblenden, wenn der Hub Codex-Konten anzeigt"
+        case .fr: return "Masquer cette carte lorsque le hub affiche des comptes Codex"
+        case .it: return "Nascondi questa scheda quando l’hub mostra account Codex"
+        case .ja: return "ハブに Codex アカウントが表示されているときはこのカードを隠す"
+        case .ko: return "허브에 Codex 계정이 표시되면 이 카드 숨기기"
+        case .uk: return "Приховувати цю картку, коли хаб показує облікові записи Codex"
+        case .zhHans: return "当中心显示 Codex 账户时隐藏此卡片"
+        case .zhTW: return "當中樞顯示 Codex 帳號時隱藏此卡片"
+        case .zhHK: return "當中樞顯示 Codex 帳戶時隱藏此卡片"
+        }
+    }
+
     static func agentHubs(_ language: AppLanguage) -> AgentHubStrings {
         switch language {
-        case .enUS: return AgentHubStrings(
+        case .enUS, .nl, .cs, .ca: return AgentHubStrings(
             title: "CLIProxyAPI hubs",
             explanation: "Add a CLIProxyAPI hub to give each Claude and Codex subscription it pools a limits card. While the AI Agents page is open, Vorssaint asks the hub about every five minutes, and the hub checks each account with that account’s own sign-in. No prompt is sent. An agent’s hub accounts take the place of its default limits card.",
             keyNote: "The management key also lets whoever holds it change the hub and download its sign-ins. Vorssaint keeps it in a private file on this Mac, leaves it out of settings exports and sends it only to the hub.",

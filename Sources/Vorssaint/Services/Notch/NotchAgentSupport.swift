@@ -323,6 +323,12 @@ enum NotchAgentSupport {
     /// Below this width every card takes a row of its own.
     static let pairWidth: CGFloat = 390
 
+    /// The view and the island's height calculation must agree on which cards fit.
+    static func visibleCodexAccounts(_ states: [CodexProfileLimitsState], hubs: [AgentHubAccount]) -> [CodexProfileLimitsState] {
+        guard hubs.contains(where: { $0.provider == .codex }) else { return states }
+        return states.filter { $0.profile.hideWhenHubShowsCodex != true }
+    }
+
     /// Codex homes the person added take the place of Codex's one limits
     /// card, the usual home among them when they add it. A hub's accounts
     /// follow them, and take the default card's place in the same way.
